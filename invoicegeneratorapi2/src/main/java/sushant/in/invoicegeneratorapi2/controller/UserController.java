@@ -1,0 +1,31 @@
+package sushant.in.invoicegeneratorapi2.controller;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import sushant.in.invoicegeneratorapi2.service.UserService;
+import sushant.in.invoicegeneratorapi2.entity.User;
+
+
+@RestController
+@RequestMapping("/api/users")
+@RequiredArgsConstructor
+public class UserController {
+
+    private final UserService userService;
+
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping
+    public User createOrUpdateUser(@RequestBody User user, Authentication authentication) {
+        try {
+            if (!authentication.getName().equals(user.getClerkId())) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "User does not have permission to access this resource");
+            }
+            return userService.saveOrUpdateUser(user);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+}
